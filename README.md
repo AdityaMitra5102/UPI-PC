@@ -16,4 +16,4 @@ AI Usage:
 
 Disclaimer:
 
-This is a financial tool so use it at your own risk. The author is not responsible for duplicate or failed payments. Also it is not yet tested for merchant transactions. 
+This is just a research prototype. Stability is not guaranteed. This is a financial tool so use it at your own risk. The author is not responsible for duplicate or failed payments. Also it is not yet tested for merchant transactions. 
