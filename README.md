@@ -5,6 +5,7 @@ Connect your sim card to a GSM SIM900A module, via a USB-to-TTL serial converter
 
 Run `python upitui.py`
 
+Video demo: https://youtu.be/tpsNT6NNtjY
 
 AI Usage: 
 
