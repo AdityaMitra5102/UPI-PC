@@ -28,7 +28,7 @@ def get_modems(logger=None):
 
     return modems
 
-def run_cmd(port, command, timeout=1, logger=None, current_retry = 0):
+def run_cmd(port, command, timeout=1, logger=None, threshold =0, current_retry = 0):
     if current_retry>retry:
         return ""
     if not command.endswith("\r\n"):
@@ -37,19 +37,31 @@ def run_cmd(port, command, timeout=1, logger=None, current_retry = 0):
         port.write(command.encode())
     except serial.serialutil.SerialException as e:
         return ""
-    sleep(timeout)
-    if port.in_waiting > 0:
-        response = port.read(port.in_waiting).decode(errors="ignore").strip()
-        if response.startswith(command.strip()):
-            response = response[len(command.strip()):].strip()
-        if logger:
-            logger(f">>> {command}")
-            logger(f"<<< {response}")
-            if "error" in response.lower():
-                return run_cmd(port, command, timeout, logger, current_retry=current_retry+1)
-        return response
-    return ""
-
+    quanta = 1
+    response = ""
+    for _ in range(timeout//quanta):
+        sleep(quanta)
+        if port.in_waiting > threshold:
+            response += port.read(port.in_waiting).decode(errors="ignore").strip()
+            if threshold !=0:
+                if response.startswith(command.strip()):
+                    response_temp = response[len(command.strip()):].strip()
+                      
+                if response_temp.count('"') >=2:
+                    break
+            else:
+                break
+    
+    response += port.read(port.in_waiting).decode(errors="ignore").strip()
+    if response.startswith(command.strip()):
+        response = response[len(command.strip()):].strip()
+    if logger:
+        logger(f">>> {command}")
+        logger(f"<<< {response}")
+        if "error" in response.lower() and not (response.count('"')>=2 and "error" in extract_quotes(response).lower()):
+            return run_cmd(port, command, timeout, logger, threshold, current_retry=current_retry+1)
+    return response
+    
 def extract_quotes(text):
     if text.count('"')<2:
         return text
@@ -114,27 +126,22 @@ class Modem:
         except:
             pass
 
-    def exec_cmd(self, cmd, timeout=1):
-        return run_cmd(self.port, cmd, timeout, self.logger)
+    def exec_cmd(self, cmd, timeout=1, threshold=0):
+        return run_cmd(self.port, cmd, timeout, self.logger, threshold=threshold)
 
     def init_ussd(self):
-        for i in range(retry):
-            resp=self.exec_cmd("AT+CUSD=2")
-            self.exec_cmd("AT+CUSD=1")
-            if "ok" in resp.lower():
-                break
-
+        self.exec_cmd("AT+CUSD=2")
+        self.exec_cmd("AT+CUSD=1")
+        
     def set_timeout(self, timeout):
         global network_timeout
         network_timeout = timeout
 
     def run_ussd(self, ussd):
-        resp= self.exec_cmd(f"AT+CUSD=1,\"{ussd}\",15", timeout=network_timeout)
+        resp= self.exec_cmd(f"AT+CUSD=1,\"{ussd}\",15", timeout=network_timeout, threshold=30)
         resp = extract_quotes(resp)
         return split_to_menu(resp, self.logger)
 
     def init_upi(self):
-        self.set_timeout(10)
         resp= self.run_ussd("*99#")
-        self.set_timeout(5)
         return resp

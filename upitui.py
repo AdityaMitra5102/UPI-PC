@@ -17,11 +17,11 @@ class Runner:
 
     def extend_timeout(self):
         if self.modem:
-            self.modem.set_timeout(10)
+            self.modem.set_timeout(30)
 
     def decrease_timeout(self):
         if self.modem:
-            self.modem.set_timeout(5)
+            self.modem.set_timeout(10)
 
     def run_step(self, param):
         param = param.strip()
@@ -47,7 +47,10 @@ class Runner:
             self.logger("Initiating USSD")
             self.modem.init_ussd()
             self.logger("Initiating UPI")
-            return self.modem.init_upi()
+            self.extend_timeout()
+            resp= self.modem.init_upi()
+            self.decrease_timeout()
+            return resp
 
         if self.modem:
             if param.startswith(force_serial):
