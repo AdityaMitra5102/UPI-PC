@@ -1,0 +1,7 @@
+pyserial
+mss
+Pillow
+numpy
+qreader
+torch
+windows-curses; sys_platform == "win32"
