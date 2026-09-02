@@ -12,3 +12,8 @@ AI Usage:
 - upitui.py, utils.py: Myself
 - tui.py: Grok
 - qr.py: Claude
+
+
+Disclaimer:
+
+This is a financial tool so use it at your own risk. The author is not responsible for duplicate or failed payments. Also it is not yet tested for merchant transactions. 
