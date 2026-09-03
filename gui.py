@@ -498,7 +498,7 @@ class GUI:
         if busy:
             # show indeterminate progress bar on the left of the status row
             self._progress.pack(side=tk.LEFT, padx=(8, 4), pady=4, before=self._status_lbl)
-            self._status_var.set("Working…  (Ctrl+Q to quit)")
+            self._status_var.set("Working…")
             try:
                 self._progress.start(12)
             except tk.TclError:

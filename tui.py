@@ -412,7 +412,7 @@ class TUI:
         stdscr.hline(bar_y - 1, 0, curses.ACS_HLINE, w)
         if self._busy:
             spin = self.SPINNER[self._spinner_idx]
-            prompt = f" {spin}  Working…  (Ctrl+Q to quit) "
+            prompt = f" {spin}  Working…"
             stdscr.addstr(bar_y, 0, prompt[: w - 1], curses.color_pair(7) | curses.A_BOLD)
         elif self.input_mode:
             if self._should_mask_input():
