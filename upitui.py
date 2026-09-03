@@ -1,13 +1,14 @@
 from utils import *
 from tui import TUI
+from gui import GUI
 from qr import scan_qr_codes
 import sys
 
 modem_connect = "connectmodem$_"
 force_serial = "ser:"
 class Runner:
-    def __init__(self, disable_logging = False):
-        self.tui = TUI(self.run_step, on_exit=self.exit_modem, read_qr=scan_qr_codes, title="UPI over Serial TUI by Cryptane", extend_timeout=self.extend_timeout, decrease_timeout=self.decrease_timeout)
+    def __init__(self, disable_logging = False, UI=GUI):
+        self.tui = UI(self.run_step, on_exit=self.exit_modem, read_qr=scan_qr_codes, title="UPI over Serial by Cryptane", extend_timeout=self.extend_timeout, decrease_timeout=self.decrease_timeout)
         self.logger = self.tui.log
         self.modem = None
         if disable_logging:
@@ -70,6 +71,7 @@ class Runner:
 
 if __name__=='__main__':
     disable_logging = "--debug" not in sys.argv
-    runner = Runner(disable_logging)
+    UI = TUI if "--tui" in sys.argv else GUI
+    runner = Runner(disable_logging, UI)
     runner.start_program()
 
