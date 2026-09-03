@@ -17,6 +17,8 @@ class TUI:
     # Accept regular Enter, KEY_ENTER and the code often sent by the numpad Enter on Windows
     ENTER_KEYS = (curses.KEY_ENTER, 10, 13, 459)
     SPINNER = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]
+    # Ctrl+Q
+    QUIT_KEY = 17
 
     def __init__(
         self,
@@ -62,12 +64,23 @@ class TUI:
         self._step_error: Optional[Exception] = None
         self._was_sensitive_step = False
         self._is_first_step = True          # used to detect the init step
+        self.enable_logs = True
+
+    def disable_logging(self) -> None:
+        self.log("Logging disabled")
+        self.enable_logs = False
+
+    def enable_logging(self) -> None:
+        self.enable_logs = True
+        self.log("Logging enabled")
 
     def log(self, msg: str) -> None:
         """Append a debug line. The log panel is refreshed immediately
         even if run_step is still running.
         If a sensitive value is active, it is replaced with asterisks.
         """
+        if not self.enable_logs:
+            return
         if self._sensitive:
             msg = msg.replace(self._sensitive, "*" * len(self._sensitive))
         self.logs.append(str(msg))
@@ -124,7 +137,7 @@ class TUI:
                 stdscr.nodelay(True)
                 key = stdscr.getch()
                 stdscr.nodelay(False)
-                if key == ord('q'):
+                if key == self.QUIT_KEY:
                     self._quit()
                 # Check whether the worker finished
                 if self._step_result is not None or self._step_error is not None:
@@ -239,7 +252,7 @@ class TUI:
                 self._start_step(chosen)
         elif key == 27:
             pass
-        elif key == ord('q'):
+        elif key == self.QUIT_KEY:
             self._quit()
         else:
             if 32 <= key <= 126:
@@ -271,7 +284,7 @@ class TUI:
                 self._start_step(text)
         elif key == 27:
             pass
-        elif key == ord('q'):
+        elif key == self.QUIT_KEY:
             self._quit()
         else:
             if 32 <= key <= 126:
@@ -293,6 +306,8 @@ class TUI:
             self.input_mode = False
             self.input_buffer = ""
             curses.curs_set(0)
+        elif key == self.QUIT_KEY:
+            self._quit()
         elif key in (curses.KEY_BACKSPACE, 8, 127):
             self.input_buffer = self.input_buffer[:-1]
         elif 32 <= key <= 126:
@@ -397,7 +412,7 @@ class TUI:
         stdscr.hline(bar_y - 1, 0, curses.ACS_HLINE, w)
         if self._busy:
             spin = self.SPINNER[self._spinner_idx]
-            prompt = f" {spin}  Working…  (q to quit) "
+            prompt = f" {spin}  Working…  (Ctrl+Q to quit) "
             stdscr.addstr(bar_y, 0, prompt[: w - 1], curses.color_pair(7) | curses.A_BOLD)
         elif self.input_mode:
             if self._should_mask_input():
@@ -412,9 +427,9 @@ class TUI:
                 pass
         else:
             if self.read_qr is not None:
-                help_txt = " ↑↓ navigate  Tab focus  Enter select  type free-input  q quit "
+                help_txt = " ↑↓ navigate  Tab focus  Enter select  type free-input  Ctrl+Q quit "
             else:
-                help_txt = " ↑↓ navigate   Enter select   type to free-input   q quit "
+                help_txt = " ↑↓ navigate   Enter select   type to free-input   Ctrl+Q quit "
             stdscr.addstr(bar_y, 0, help_txt[: w - 1], curses.color_pair(2))
 
         stdscr.refresh()
